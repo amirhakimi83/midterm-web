@@ -11,3 +11,15 @@ const WEATHER_GROUPS = [
   { codes: [85, 86], text: "رگبار برف", icon: "🌨️" },
   { codes: [95, 96, 99], text: "رعد و برق", icon: "⚡" }
 ];
+
+// کد وضعیت هوا را می‌گیرد و توضیح فارسی و نماد آن را برمی‌گرداند
+// برای کدهای خارج از جدول، «نامشخص» برمی‌گرداند
+// این تابع کد وضعیت هوا را میگیرد و اگر در جذولی که تعریف کردیم بود متن و ایکون اون هوا را برمیگردونه و اگر نباشه نامشخص برمیگردونه
+function getWeatherInfo(code) {
+  const group = WEATHER_GROUPS.find(g => g.codes.includes(code));
+  if (!group) {
+    return { text: "نامشخص", icon: "❓" };
+  }
+
+  return { text: group.text, icon: group.icon };
+}
