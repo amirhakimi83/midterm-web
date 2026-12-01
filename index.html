@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang ="fa" dir = "rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- به این علت که روی گوشیم درست کار کند -->
+        <title>هوای شهر من</title>
+        <link rel="stylesheet" href="style.css">
+        <script src="script.js" defer></script> <!-- DEFER باعث میشود اسکریپت بعد از اینکه صفحه کاملا ساخته شد اجرا شود -->
+    </head>
+    <body>
+        <!-- فرم جست و جو -->
+        <form id="search-form">
+            <input type="text" id="city-input" placeholder="نام شهر را وارد کنید">
+            <button type="submit" id="search-btn">جستجو</button>
+        </form>
+        <div id="recent-cities"></div> <!-- شهرهای اخیر  ولی در ادامه تکمیلش میکنم-->
+        <p id="message"></p>  <!-- پیام خطا یا موفقیت در ادامه تکمیل میشود -->
+        <ul id="results-list" hidden></ul> <!-- نمایش لیست شهرا وقتی جست و جو چند تا نتیجه دارد ولی فعلا هیدن گذاشتم تا بعدا جاوا اسکریپت را تمیل کنم-->
+        <!-- کارت هوای فعلی -->
+        <section id="current-card" hidden>
+            <h2 id="city-name"></h2>
+            <div id="weather-icon"></div>
+            <p id="weather-desc"></p>
+            <p>دما: <span id="temp"></span></p>
+            <p>دمای احساسی: <span id="feels-like"></span></p>
+            <p>رطوبت: <span id="humidity"></span></p>
+            <p>سرعت باد: <span id="wind"></span></p>
+            <p id="cache-info"></p> <!-- دیتا از حافظه موقت و یا قدیمی(بخش امتیازی) -->
+            <!-- روز شب هم بعدا میزارم برای js-->
+        </section>
+        <!--دکمه تغییر یکا-->
+        <button type="button" id="unit-toggle">°F</button>
+        <!-- پیش بینی هفت روز -->
+        <section id="forecast" hidden></section>
+    </body>
+    
+
+
+</html>
