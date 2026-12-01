@@ -1,3 +1,10 @@
+// عنصرهای صفحه که در چند جای برنامه استفاده می‌شوند
+// چون دیفر هم گذاشتیم این عنصر ها موقع اجرای اسکریپت ساخته شده و null برنمیگردونن
+const searchForm = document.getElementById("search-form");
+const cityInput = document.getElementById("city-input");
+const searchBtn = document.getElementById("search-btn");
+const messageBox = document.getElementById("message");
+
 // جدول کد های وضعیت که توی pdf اومده
 const WEATHER_GROUPS = [
   { codes: [0],    text: "صاف",       icon: "☀️" },
@@ -12,14 +19,47 @@ const WEATHER_GROUPS = [
   { codes: [95, 96, 99], text: "رعد و برق", icon: "⚡" }
 ];
 
-// کد وضعیت هوا را می‌گیرد و توضیح فارسی و نماد آن را برمی‌گرداند
-// برای کدهای خارج از جدول، «نامشخص» برمی‌گرداند
 // این تابع کد وضعیت هوا را میگیرد و اگر در جذولی که تعریف کردیم بود متن و ایکون اون هوا را برمیگردونه و اگر نباشه نامشخص برمیگردونه
 function getWeatherInfo(code) {
   const group = WEATHER_GROUPS.find(g => g.codes.includes(code));
   if (!group) {
     return { text: "نامشخص", icon: "❓" };
   }
-
   return { text: group.text, icon: group.icon };
 }
+
+// پیام را نشان میدهد
+function showMessage(text) {
+  messageBox.textContent = text;
+}
+
+// بخش پیام‌ها را خالی می‌کند
+function clearMessage() {
+  messageBox.textContent = "";
+}
+// جستجوی شهر (موقت)
+async function searchCity(name) {
+  await new Promise(resolve => setTimeout(resolve, 2000));
+  showMessage("جستجو برای: " + name);
+}
+
+//با کلیک دکمه enter جست جو انجام می‌شود و
+searchForm.addEventListener("submit", async (event) => {
+  event.preventDefault();               // جلوگیری از بارگذاری دوباره‌ی صفحه
+
+  const name = cityInput.value.trim();  // حذف فاصله‌های اول و آخر
+  if (name === "") {
+    showMessage("لطفاً نام یک شهر را وارد کنید.");
+    return;                             
+  }
+
+  clearMessage();
+  searchBtn.disabled = true;            // جلوگیری از ارسال دوباره
+  try {
+    await searchCity(name);
+  } catch (error) {
+    showMessage("ارتباط با سرویس برقرار نشد. دوباره تلاش کنید.");
+  } finally {
+    searchBtn.disabled = false;        
+  }
+});
