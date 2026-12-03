@@ -5,7 +5,7 @@ const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
 const messageBox = document.getElementById("message");
 const resultsList = document.getElementById("results-list"); //عنصر لیست نتایج جستجو
-
+const CACHE_MAX_AGE = 30 * 60 * 1000; // حداکثر زمان ماندن دیتا در کش 30 دقیقه است (به میلی‌ثانیه)
 // جدول کد های وضعیت که توی pdf اومده
 const WEATHER_GROUPS = [
   { codes: [0],    text: "صاف",       icon: "☀️" },
@@ -133,4 +133,24 @@ function showResultsList(places) {
   });
 
   resultsList.hidden = false;
+}
+
+// آدرس رابط پیش‌بینی هوا را برای یک مختصات در یک خط می‌سازیم
+function buildForecastUrl(lat, lon) {
+  const current = [
+    "temperature_2m", "apparent_temperature", "relative_humidity_2m",
+    "wind_speed_10m", "weather_code", "is_day"
+  ].join(",");
+
+  const daily = [
+    "weather_code", "temperature_2m_max", "temperature_2m_min",
+    "precipitation_probability_max"
+  ].join(",");
+
+  return "https://api.open-meteo.com/v1/forecast"
+    + "?latitude=" + lat
+    + "&longitude=" + lon
+    + "&current=" + current
+    + "&daily=" + daily
+    + "&timezone=auto&forecast_days=7";
 }
