@@ -156,15 +156,7 @@ function showResultsList(places) {
 
     // با انتخاب یک نتیجه، لیست بسته و هوای آن مکان گرفته می‌شود
     button.addEventListener("click", async () => {
-      hideResultsList();
-      searchBtn.disabled = true; // غیر فعال کردن دکمه جستجو تا زمانی که وضعیت هوا بارگذاری بشه
-      try {
-        await loadWeather(place);
-      } catch (error) {
-        showMessage("ارتباط با سرویس برقرار نشد. دوباره تلاش کنید.");
-      } finally {
-        searchBtn.disabled = false;
-      }
+          button.addEventListener("click", () => showWeatherFor(place));
     });
 
     item.appendChild(button);
