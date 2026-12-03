@@ -262,3 +262,14 @@ function formatValue(value, unit) {
   }
   return value.toLocaleString("fa-IR") + " " + unit;
 }
+
+// برای کارت اول امروز و برای بقیه نام روز هفته به فارسی را برمی‌گرداند
+function getWeekdayName(dateString, index) {
+  if (index === 0) {
+    return "امروز";
+  }
+  return new Date(dateString).toLocaleDateString("fa-IR", {
+    weekday: "long",
+    timeZone: "UTC"
+  });
+}
