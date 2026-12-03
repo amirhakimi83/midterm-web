@@ -169,3 +169,12 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* دکمه‌های شهرهای اخیر: کوچک‌تر و کم‌رنگ‌تر از دکمه‌ی جستجو */
+#recent-cities button {
+  background: #fff;
+  color: #2f6fde;
+  border: 1px solid #2f6fde;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}

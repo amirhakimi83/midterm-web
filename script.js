@@ -18,7 +18,21 @@ const windEl = document.getElementById("wind");
 const cacheInfoEl = document.getElementById("cache-info");
 
 const forecastEl = document.getElementById("forecast");
+const unitToggleBtn = document.getElementById("unit-toggle");
 
+const recentEl = document.getElementById("recent-cities");
+
+// کلید ذخیره‌ی شهرهای اخیر و حداکثر تعداد آن‌ها
+const RECENT_KEY = "recent_cities";
+const MAX_RECENT = 5;
+// کلید ذخیره‌ی یکای انتخاب‌شده در localStorage
+const UNIT_KEY = "temperature_unit";
+
+// یکای فعلی دما: "C" یا "F"
+let currentUnit = readUnit();
+
+// آخرین داده‌ی نمایش‌داده‌شده، برای نمایش دوباره بدون تقاضای جدید
+let lastShown = null;
 // جدول کد های وضعیت که توی pdf اومده 
 const WEATHER_GROUPS = [
   { codes: [0],    text: "صاف",       icon: "☀️" },
@@ -222,10 +236,23 @@ function formatAge(savedAt) {
 // کل وضعیت هوا را نمایش می‌دهیم
 function renderWeather(place, data, cacheNote) {
   clearMessage();
-  renderCurrent(place, data);
-  cacheInfoEl.textContent = cacheNote;
-  currentCard.hidden = false;
-  renderForecast(data);
+  lastShown = { place: place, data: data };
+  // تغییر یکا: ذخیره‌ی انتخاب و نمایش دوباره‌ی دماها بدون تقاضای جدید
+  unitToggleBtn.addEventListener("click", () => {
+  currentUnit = currentUnit === "C" ? "F" : "C";
+  try {
+    localStorage.setItem(UNIT_KEY, currentUnit);
+  } catch (error) {
+    // اگر ذخیره ممکن نبود، تغییر فقط تا بارگذاری بعدی صفحه باقی می‌ماند
+  }
+  updateUnitButton();
+
+  if (lastShown) {
+    renderCurrent(lastShown.place, lastShown.data);
+    renderForecast(lastShown.data);
+  }
+});
+  addRecentCity(place);
 }
 
 // یک عدد را با ارقام فارسی و یکای آن برمی‌گردانیم
@@ -245,8 +272,8 @@ function renderCurrent(place, data) {
   weatherIconEl.textContent = info.icon;
   weatherDescEl.textContent = info.text;
 
-  tempEl.textContent = formatValue(current.temperature_2m, units.temperature_2m);
-  feelsLikeEl.textContent = formatValue(current.apparent_temperature, units.apparent_temperature);
+  tempEl.textContent = formatTemp(current.temperature_2m, units.temperature_2m);
+  feelsLikeEl.textContent = formatTemp(current.apparent_temperature, units.apparent_temperature);
   humidityEl.textContent = formatValue(current.relative_humidity_2m, units.relative_humidity_2m);
   windEl.textContent = formatValue(current.wind_speed_10m, units.wind_speed_10m);
 
@@ -300,9 +327,9 @@ function renderForecast(data) {
     appendElement(card, "h3", "forecast-day", getWeekdayName(date, i));
     appendElement(card, "div", "forecast-icon", info.icon);
     appendElement(card, "p", "forecast-temp",
-      "بیشینه: " + formatValue(daily.temperature_2m_max[i], units.temperature_2m_max));
+      "بیشینه: " + formatTemp(daily.temperature_2m_max[i], units.temperature_2m_max));
     appendElement(card, "p", "forecast-temp",
-      "کمینه: " + formatValue(daily.temperature_2m_min[i], units.temperature_2m_min));
+      "کمینه: " + formatTemp(daily.temperature_2m_min[i], units.temperature_2m_min));
     appendElement(card, "p", "forecast-rain",
       "احتمال بارش: " + formatValue(daily.precipitation_probability_max[i], units.precipitation_probability_max));
 
@@ -325,3 +352,85 @@ async function showWeatherFor(place) {
     searchBtn.disabled = false;
   }
 }
+
+
+// یکای ذخیره‌شده را می‌خواند؛ پیش‌فرض سلسیوس است
+function readUnit() {
+  try {
+    return localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
+  } catch (error) {
+    return "C";
+  }
+}
+
+// دمای سلسیوس را بر اساس یکای انتخاب‌شده‌ی کاربر قالب‌بندی می‌کند
+function formatTemp(celsius, apiUnit) {
+  if (currentUnit === "C") {
+    return formatValue(celsius, apiUnit);      // یکا همان یکای پاسخ سرویس است
+  }
+  if (celsius === null || celsius === undefined) {
+    return "—";
+  }
+  const fahrenheit = Math.round((celsius * 9 / 5 + 32) * 10) / 10;   // گرد کردن تا یک رقم اعشار
+  return formatValue(fahrenheit, "°F");
+}
+
+// متن دکمه را به یکایی که با کلیک به آن تغییر می‌کند تنظیم می‌کند
+function updateUnitButton() {
+  unitToggleBtn.textContent = currentUnit === "C" ? "°F" : "°C";
+}
+
+
+// فهرست شهرهای اخیر را از localStorage می‌خواند
+function readRecentCities() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+// یک شهر را به ابتدای فهرست اخیر اضافه می‌کند و فقط پنج مورد آخر را نگه می‌دارد
+function addRecentCity(place) {
+  // فقط اطلاعات لازم برای نمایش و گرفتن هوا ذخیره می‌شود
+  const city = {
+    name: place.name,
+    admin1: place.admin1,
+    country: place.country,
+    latitude: place.latitude,
+    longitude: place.longitude
+  };
+
+  // اگر این شهر قبلاً در فهرست بوده، حذف می‌شود تا به ابتدای فهرست برود
+  const list = readRecentCities().filter(c =>
+    !(c.latitude === city.latitude && c.longitude === city.longitude)
+  );
+  list.unshift(city);
+
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
+  } catch (error) {
+    // اگر ذخیره ممکن نبود، فهرست تغییری نمی‌کند
+  }
+  renderRecentCities();
+}
+
+// برای هر شهر اخیر یک دکمه زیر فرم جستجو می‌سازد
+function renderRecentCities() {
+  recentEl.innerHTML = "";
+  readRecentCities().forEach(city => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = city.name;
+    button.title = formatPlaceName(city);   // نام کامل با نگه داشتن نشانگر روی دکمه
+
+    // بدون رابط اول: مختصات از قبل ذخیره شده است
+    button.addEventListener("click", () => showWeatherFor(city));
+    recentEl.appendChild(button);
+  });
+}
+
+// مقداردهی اولیه هنگام بارگذاری صفحه
+updateUnitButton();
+renderRecentCities();
