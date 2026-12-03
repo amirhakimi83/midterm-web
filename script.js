@@ -4,6 +4,7 @@ const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
 const messageBox = document.getElementById("message");
+const resultsList = document.getElementById("results-list"); //عنصر لیست نتایج جستجو
 
 // جدول کد های وضعیت که توی pdf اومده
 const WEATHER_GROUPS = [
@@ -63,3 +64,9 @@ searchForm.addEventListener("submit", async (event) => {
     searchBtn.disabled = false;        
   }
 });
+
+// گرفتن وضعیت هوای یک مکان (هنوز کامل نکردم))
+async function loadWeather(place) {
+  showMessage("شهر انتخاب‌شده: " + formatPlaceName(place));
+  console.log(place.latitude, place.longitude);
+}
