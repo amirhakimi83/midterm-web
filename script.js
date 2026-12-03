@@ -85,10 +85,27 @@ searchForm.addEventListener("submit", async (event) => {
   }
 });
 
-// گرفتن وضعیت هوای یک مکان (هنوز کامل نکردم)
+// هوای یک مکان را از حافظه‌ی موقت یا رابط دوم می‌گیرد و نمایش می‌دهد
 async function loadWeather(place) {
-  showMessage("شهر انتخاب‌شده: " + formatPlaceName(place));
-  console.log(place.latitude, place.longitude);
+  const key = getCacheKey(place);
+  const cached = readCache(key);
+
+  // اگر داده‌ی ذخیره‌شده کمتر از ۳۰ دقیقه عمر داشت، بدون تقاضای جدید نمایش بده
+  if (cached && Date.now() - cached.savedAt < CACHE_MAX_AGE) {
+    const note = "این داده از حافظه‌ی موقت آمده و " + formatAge(cached.savedAt) + " گرفته شده است.";
+    renderWeather(place, cached.data, note);
+    return;
+  }
+
+  // در غیر این صورت تقاضای جدید بفرست
+  const response = await fetch(buildForecastUrl(place.latitude, place.longitude));
+  if (!response.ok) {
+    throw new Error("Forecast request failed: " + response.status);
+  }
+  const data = await response.json();
+
+  saveCache(key, data);            // داده‌ی قبلی جایگزین می‌شود
+  renderWeather(place, data, "");
 }
 
 // نام شهر و استان و کشور رو با ویرگول کنار هم قرار می‌دهیم
