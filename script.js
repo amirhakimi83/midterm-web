@@ -187,3 +187,9 @@ function formatAge(savedAt) {
   }
   return minutes.toLocaleString("fa-IR") + " دقیقه پیش";
 }
+
+// نمایش وضعیت هوا (موقت هست در مرحله ۶ و ۷ کامل میکنم)
+function renderWeather(place, data, cacheNote) {
+  showMessage(formatPlaceName(place) + " — دما: " + data.current.temperature_2m + " " + cacheNote);
+  console.log(data);
+}
