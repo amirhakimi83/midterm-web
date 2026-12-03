@@ -227,3 +227,24 @@ function renderWeather(place, data, cacheNote) {
 function formatValue(value, unit) {
   return value.toLocaleString("fa-IR") + " " + unit;
 }
+
+// کارت هوای فعلی را با داده‌های بخش current پر می‌کنیم
+function renderCurrent(place, data) {
+  const current = data.current;
+  const units = data.current_units;
+  const info = getWeatherInfo(current.weather_code);
+
+  // نام شهر و کشور
+  cityNameEl.textContent = [place.name, place.country].filter(Boolean).join("، ");
+
+  weatherIconEl.textContent = info.icon;
+  weatherDescEl.textContent = info.text;
+
+  tempEl.textContent = formatValue(current.temperature_2m, units.temperature_2m);
+  feelsLikeEl.textContent = formatValue(current.apparent_temperature, units.apparent_temperature);
+  humidityEl.textContent = formatValue(current.relative_humidity_2m, units.relative_humidity_2m);
+  windEl.textContent = formatValue(current.wind_speed_10m, units.wind_speed_10m);
+
+  // روز یا شب: فقط یک کلاس اضافه یا حذف می‌شود؛ رنگ‌ها در CSS هستند
+  currentCard.classList.toggle("night", current.is_day === 0);
+}
