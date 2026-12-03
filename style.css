@@ -1,4 +1,93 @@
-/* کارت هوای فعلی. پس‌زمینه‌ی حالت روز بصورت پیش فرض */
+/* محاسبه‌ی پهنا با احتساب padding و border تا عنصرها از ظرفشان بیرون نزنند */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* عنصرهایی که ویژگی hidden دارند همیشه پنهان بمانند، حتی اگر display گرفته باشند */
+[hidden] {
+  display: none !important;
+}
+
+/* تنظیمات کلی صفحه: قلم، پس‌زمینه و محدود کردن پهنای محتوا در وسط صفحه */
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: #eef2f7;
+  color: #1a1a1a;
+  line-height: 1.7;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* فرم جستجو: کادر متن و دکمه در یک ردیف */
+#search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* کادر متن جستجو: فضای باقی‌مانده‌ی ردیف را پر می‌کند */
+#city-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  border: 1px solid #c5ccd6;
+  border-radius: 10px;
+}
+
+/* ظاهر مشترک همه‌ی دکمه‌های صفحه */
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background: #2f6fde;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* دکمه‌ی غیرفعال هنگام انتظار برای پاسخ سرویس */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* دکمه‌های شهرهای اخیر: کنار هم و در صورت کمبود جا در چند ردیف */
+#recent-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* بخش پیام‌ها (خطا، نبود شهر و کادر خالی) */
+#message {
+  min-height: 1.7em;
+  color: #c0392b;
+}
+
+/* لیست انتخاب شهر: نتایج زیر هم و بدون نشانه‌ی پیش‌فرض لیست */
+#results-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* دکمه‌ی هر نتیجه در لیست انتخاب شهر: تمام‌عرض و متن از سمت راست */
+#results-list button {
+  width: 100%;
+  text-align: start;
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #c5ccd6;
+}
+
+/* کارت هوای فعلی: پس‌زمینه‌ی حالت روز (پیش‌فرض) */
 #current-card {
   background: linear-gradient(135deg, #87ceeb, #fbd786);
   color: #1a1a1a;
@@ -6,8 +95,77 @@
   border-radius: 16px;
 }
 
-/* کارت هوای فعلی در شب: این کلاس با is_day = 0 توسط جاوا اسکریپت اضافه میکنیم */
+/* کارت هوای فعلی در شب: این کلاس با is_day = 0 توسط جاوا اسکریپت اضافه می‌شود */
 #current-card.night {
   background: linear-gradient(135deg, #0f2027, #2c5364);
   color: #f0f0f0;
+}
+
+/* دکمه‌ی تغییر یکا: در سمت چپ کارت */
+#unit-toggle {
+  display: block;
+  margin-inline-start: auto;
+}
+
+/* نماد بزرگ وضعیت هوا در کارت اصلی */
+#weather-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+/* حذف فاصله‌های پیش‌فرض بین خطوط اطلاعات کارت اصلی */
+#current-card p {
+  margin: 0.25rem 0;
+}
+
+/* متن «از حافظه‌ی موقت آمده…» با اندازه‌ی کوچک‌تر */
+#cache-info {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* ظرف پیش‌بینی: هفت ستون هم‌اندازه در صفحه‌های پهن */
+#forecast {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* هر کارت کوچک پیش‌بینی */
+.forecast-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+/* نام روز هفته در کارت پیش‌بینی */
+.forecast-day {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* نماد وضعیت هوا در کارت پیش‌بینی */
+.forecast-icon {
+  font-size: 2rem;
+  margin: 0.25rem 0;
+}
+
+/* خطوط دما و احتمال بارش در کارت پیش‌بینی */
+.forecast-temp,
+.forecast-rain {
+  margin: 0.15rem 0;
+  font-size: 0.85rem;
+}
+
+/* صفحه‌های کمتر از 600px (گوشی): کارت‌های پیش‌بینی زیر هم */
+@media (max-width: 599px) {
+  body {
+    padding: 1rem;
+  }
+
+  #forecast {
+    grid-template-columns: 1fr;
+  }
 }
