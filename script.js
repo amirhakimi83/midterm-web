@@ -217,10 +217,13 @@ function formatAge(savedAt) {
   return minutes.toLocaleString("fa-IR") + " دقیقه پیش";
 }
 
-// نمایش وضعیت هوا (موقت هست در مرحله ۶ و ۷ کامل میکنم)
+// کل وضعیت هوا را نمایش می‌دهیم
 function renderWeather(place, data, cacheNote) {
-  showMessage(formatPlaceName(place) + " — دما: " + data.current.temperature_2m + " " + cacheNote);
-  console.log(data);
+  clearMessage();
+  renderCurrent(place, data);
+  cacheInfoEl.textContent = cacheNote;
+  currentCard.hidden = false;
+  
 }
 
 // یک عدد را با ارقام فارسی و یکای آن برمی‌گردانیم
@@ -245,6 +248,6 @@ function renderCurrent(place, data) {
   humidityEl.textContent = formatValue(current.relative_humidity_2m, units.relative_humidity_2m);
   windEl.textContent = formatValue(current.wind_speed_10m, units.wind_speed_10m);
 
-  // روز یا شب: فقط یک کلاس اضافه یا حذف می‌شود؛ رنگ‌ها در CSS هستند
+
   currentCard.classList.toggle("night", current.is_day === 0);
 }
