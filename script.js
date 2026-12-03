@@ -169,9 +169,7 @@ function showResultsList(places) {
     button.textContent = formatPlaceName(place);
 
     // با انتخاب یک نتیجه، لیست بسته و هوای آن مکان گرفته می‌شود
-    button.addEventListener("click", async () => {
-          button.addEventListener("click", () => showWeatherFor(place));
-    });
+    button.addEventListener("click", () => showWeatherFor(place));
 
     item.appendChild(button);
     resultsList.appendChild(item);
@@ -237,27 +235,11 @@ function formatAge(savedAt) {
 function renderWeather(place, data, cacheNote) {
   clearMessage();
   lastShown = { place: place, data: data };
-  // تغییر یکا: ذخیره‌ی انتخاب و نمایش دوباره‌ی دماها بدون تقاضای جدید
-  unitToggleBtn.addEventListener("click", () => {
-  currentUnit = currentUnit === "C" ? "F" : "C";
-  try {
-    localStorage.setItem(UNIT_KEY, currentUnit);
-  } catch (error) {
-    // اگر ذخیره ممکن نبود، تغییر فقط تا بارگذاری بعدی صفحه باقی می‌ماند
-  }
-  updateUnitButton();
-
-  if (lastShown) {
-    renderCurrent(lastShown.place, lastShown.data);
-    renderForecast(lastShown.data);
-  }
-});
+  renderCurrent(place, data);
+  renderForecast(data);
+  cacheInfoEl.textContent = cacheNote;
+  currentCard.hidden = false;
   addRecentCity(place);
-}
-
-// یک عدد را با ارقام فارسی و یکای آن برمی‌گردانیم
-function formatValue(value, unit) {
-  return value.toLocaleString("fa-IR") + " " + unit;
 }
 
 // کارت هوای فعلی را با داده‌های بخش current پر می‌کنیم
@@ -430,6 +412,22 @@ function renderRecentCities() {
     recentEl.appendChild(button);
   });
 }
+
+// تغییر یکا: ذخیره‌ی انتخاب و نمایش دوباره‌ی دماها بدون تقاضای جدید
+unitToggleBtn.addEventListener("click", () => {
+  currentUnit = currentUnit === "C" ? "F" : "C";
+  try {
+    localStorage.setItem(UNIT_KEY, currentUnit);
+  } catch (error) {
+    // اگر ذخیره ممکن نبود، تغییر فقط تا بارگذاری بعدی صفحه باقی می‌ماند
+  }
+  updateUnitButton();
+
+  if (lastShown) {
+    renderCurrent(lastShown.place, lastShown.data);
+    renderForecast(lastShown.data);
+  }
+});
 
 // مقداردهی اولیه هنگام بارگذاری صفحه
 updateUnitButton();
