@@ -154,3 +154,28 @@ function buildForecastUrl(lat, lon) {
     + "&daily=" + daily
     + "&timezone=auto&forecast_days=7";
 }
+
+
+// توابع کش
+// کلید ذخیره را از مختصات مکان می‌سازیم
+function getCacheKey(place) {
+  return "weather_" + place.latitude + "_" + place.longitude;
+}
+
+// داده‌ی ذخیره‌شده‌ی یک کلید را می‌خوانیم؛ اگر نبود یا خراب بود null برمی‌گرده
+function readCache(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch (error) {
+    return null;
+  }
+}
+
+// پاسخ رابط دوم را همراه با زمان دریافت ذخیره می‌کنیم
+function saveCache(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data }));
+  } catch (error) {
+    console.warn("Saving to localStorage failed", error);
+  }
+}
