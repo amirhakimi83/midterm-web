@@ -77,3 +77,40 @@ function formatPlaceName(place) {
     .filter(Boolean)       // حذف بخش‌هایی که در پاسخ وجود ندارند
     .join("، ");
 }
+
+
+// لیست نتایج را خالی و پنهان می‌کنیم
+function hideResultsList() {
+  resultsList.innerHTML = "";
+  resultsList.hidden = true;
+}
+
+// برای هر نتیجه یک دکمه می‌سازیم تا کاربر شهر موردنظرش رو انتخاب کند
+function showResultsList(places) {
+  hideResultsList();                         // حذف نتایج جستجوی قبلی
+
+  places.forEach(place => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = formatPlaceName(place);
+
+    // با انتخاب یک نتیجه، لیست بسته و هوای آن مکان گرفته می‌شود
+    button.addEventListener("click", async () => {
+      hideResultsList();
+      searchBtn.disabled = true;
+      try {
+        await loadWeather(place);
+      } catch (error) {
+        showMessage("ارتباط با سرویس برقرار نشد. دوباره تلاش کنید.");
+      } finally {
+        searchBtn.disabled = false;
+      }
+    });
+
+    item.appendChild(button);
+    resultsList.appendChild(item);
+  });
+
+  resultsList.hidden = false;
+}
