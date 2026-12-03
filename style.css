@@ -1,0 +1,13 @@
+/* کارت هوای فعلی. پس‌زمینه‌ی حالت روز بصورت پیش فرض */
+#current-card {
+  background: linear-gradient(135deg, #87ceeb, #fbd786);
+  color: #1a1a1a;
+  padding: 1.5rem;
+  border-radius: 16px;
+}
+
+/* کارت هوای فعلی در شب: این کلاس با is_day = 0 توسط جاوا اسکریپت اضافه میکنیم */
+#current-card.night {
+  background: linear-gradient(135deg, #0f2027, #2c5364);
+  color: #f0f0f0;
+}
