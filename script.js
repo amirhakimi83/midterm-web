@@ -6,7 +6,19 @@ const searchBtn = document.getElementById("search-btn");
 const messageBox = document.getElementById("message");
 const resultsList = document.getElementById("results-list"); //عنصر لیست نتایج جستجو
 const CACHE_MAX_AGE = 30 * 60 * 1000; // حداکثر زمان ماندن دیتا در کش 30 دقیقه است (به میلی‌ثانیه)
-// جدول کد های وضعیت که توی pdf اومده
+// گرفتن عنصر های کارت ها
+const currentCard = document.getElementById("current-card");
+const cityNameEl = document.getElementById("city-name");
+const weatherIconEl = document.getElementById("weather-icon");
+const weatherDescEl = document.getElementById("weather-desc");
+const tempEl = document.getElementById("temp");
+const feelsLikeEl = document.getElementById("feels-like");
+const humidityEl = document.getElementById("humidity");
+const windEl = document.getElementById("wind");
+const cacheInfoEl = document.getElementById("cache-info");
+
+
+// جدول کد های وضعیت که توی pdf اومده 
 const WEATHER_GROUPS = [
   { codes: [0],    text: "صاف",       icon: "☀️" },
   { codes: [1, 2], text: "کمی ابری",  icon: "🌤️" },
@@ -209,4 +221,9 @@ function formatAge(savedAt) {
 function renderWeather(place, data, cacheNote) {
   showMessage(formatPlaceName(place) + " — دما: " + data.current.temperature_2m + " " + cacheNote);
   console.log(data);
+}
+
+// یک عدد را با ارقام فارسی و یکای آن برمی‌گردانیم
+function formatValue(value, unit) {
+  return value.toLocaleString("fa-IR") + " " + unit;
 }
