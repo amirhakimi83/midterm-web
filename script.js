@@ -99,26 +99,35 @@ searchForm.addEventListener("submit", async (event) => {
 });
 
 // هوای یک مکان را از حافظه‌ی موقت یا رابط دوم می‌گیرد و نمایش می‌دهد
+// هوای یک مکان را از حافظه‌ی موقت یا رابط دوم می‌گیرد و نمایش می‌دهد
 async function loadWeather(place) {
   const key = getCacheKey(place);
   const cached = readCache(key);
 
-  // اگر داده‌ی ذخیره‌شده کمتر از ۳۰ دقیقه عمر داشت، بدون تقاضای جدید نمایش بده
+  // اگر داده‌ی ذخیره‌شده کمتر از ۳۰ دقیقه عمر دارد، بدون تقاضای جدید نمایش بده
   if (cached && Date.now() - cached.savedAt < CACHE_MAX_AGE) {
     const note = "این داده از حافظه‌ی موقت آمده و " + formatAge(cached.savedAt) + " گرفته شده است.";
     renderWeather(place, cached.data, note);
     return;
   }
 
-  // در غیر این صورت تقاضای جدید بفرست
-  const response = await fetch(buildForecastUrl(place.latitude, place.longitude));
-  if (!response.ok) {
-    throw new Error("Forecast request failed: " + response.status);
+  try {
+    const response = await fetch(buildForecastUrl(place.latitude, place.longitude));
+    if (!response.ok) {
+      throw new Error("Forecast request failed: " + response.status);
+    }
+    const data = await response.json();
+    saveCache(key, data);
+    renderWeather(place, data, "");
+  } catch (error) {
+    // اگر داده‌ی قدیمی‌تری از همین شهر داریم، با برچسب «داده‌ی قدیمی» نمایش بده
+    if (cached) {
+      renderWeather(place, cached.data, "داده‌ی قدیمی — " + formatAge(cached.savedAt) + " گرفته شده است.");
+      showMessage("ارتباط با سرویس برقرار نشد؛ آخرین داده‌ی ذخیره‌شده نمایش داده می‌شود.");
+      return;
+    }
+    throw error;   // داده‌ای نداریم؛ خطا به فراخواننده می‌رسد تا پیام خطا نمایش دهد
   }
-  const data = await response.json();
-
-  saveCache(key, data);            // داده‌ی قبلی جایگزین می‌شود
-  renderWeather(place, data, "");
 }
 
 // نام شهر و استان و کشور رو با ویرگول کنار هم قرار می‌دهیم
@@ -309,4 +318,18 @@ function renderForecast(data) {
   });
 
   forecastEl.hidden = false;
+}
+
+
+// هوای یک مکان را با غیرفعال کردن دکمه و مدیریت خطا نمایش می‌دهد
+async function showWeatherFor(place) {
+  hideResultsList();
+  searchBtn.disabled = true;
+  try {
+    await loadWeather(place);
+  } catch (error) {
+    showMessage("ارتباط با سرویس برقرار نشد. دوباره تلاش کنید.");
+  } finally {
+    searchBtn.disabled = false;
+  }
 }
