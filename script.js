@@ -38,10 +38,30 @@ function showMessage(text) {
 function clearMessage() {
   messageBox.textContent = "";
 }
-// جستجوی شهر (موقت)
+// نام شهر را به رابط اول می‌فرستیم و بر اساس تعداد نتایج تصمیم می‌گیره
 async function searchCity(name) {
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  showMessage("جستجو برای: " + name);
+  hideResultsList();
+
+  const url = "https://geocoding-api.open-meteo.com/v1/search?name="
+    + encodeURIComponent(name) + "&count=5&language=fa";
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("Geocoding request failed: " + response.status);
+  }
+  const data = await response.json();
+
+  // وقتی شهری پیدا نشود، فیلد results در پاسخ وجود نداره
+  if (!data.results || data.results.length === 0) {
+    showMessage("شهری با این نام پیدا نشد");
+    return;
+  }
+
+  if (data.results.length === 1) {
+    await loadWeather(data.results[0]);     // اگر فقط یک نتیجه داشت مستقیم وضعیت هوا را می‌گیریم
+  } else {
+    showResultsList(data.results);          // چند نتیجه بود کاربر انتخاب کند
+  }
 }
 
 //با کلیک دکمه enter جست جو انجام می‌شود و
@@ -98,7 +118,7 @@ function showResultsList(places) {
     // با انتخاب یک نتیجه، لیست بسته و هوای آن مکان گرفته می‌شود
     button.addEventListener("click", async () => {
       hideResultsList();
-      searchBtn.disabled = true;
+      searchBtn.disabled = true; // غیر فعال کردن دکمه جستجو تا زمانی که وضعیت هوا بارگذاری بشه
       try {
         await loadWeather(place);
       } catch (error) {
