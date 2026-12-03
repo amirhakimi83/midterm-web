@@ -65,8 +65,15 @@ searchForm.addEventListener("submit", async (event) => {
   }
 });
 
-// گرفتن وضعیت هوای یک مکان (هنوز کامل نکردم))
+// گرفتن وضعیت هوای یک مکان (هنوز کامل نکردم)
 async function loadWeather(place) {
   showMessage("شهر انتخاب‌شده: " + formatPlaceName(place));
   console.log(place.latitude, place.longitude);
+}
+
+// نام شهر و استان و کشور رو با ویرگول کنار هم قرار می‌دهیم
+function formatPlaceName(place) {
+  return [place.name, place.admin1, place.country]
+    .filter(Boolean)       // حذف بخش‌هایی که در پاسخ وجود ندارند
+    .join("، ");
 }
