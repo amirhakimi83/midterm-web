@@ -179,3 +179,11 @@ function saveCache(key, data) {
     console.warn("Saving to localStorage failed", error);
   }
 }
+// تبدیل به فارسی
+function formatAge(savedAt) {
+  const minutes = Math.floor((Date.now() - savedAt) / 60000);
+  if (minutes < 1) {
+    return "کمتر از یک دقیقه پیش";
+  }
+  return minutes.toLocaleString("fa-IR") + " دقیقه پیش";
+}
