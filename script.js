@@ -273,3 +273,40 @@ function getWeekdayName(dateString, index) {
     timeZone: "UTC"
   });
 }
+
+// یک عنصر با کلاس و متن مشخص می‌سازد و به عنصر والد اضافه می‌کنیم
+function appendElement(parent, tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+// برای هر روز از بخش daily یک کارت کوچک پیش‌بینی می‌سازیم
+function renderForecast(data) {
+  const daily = data.daily;
+  const units = data.daily_units;
+
+  forecastEl.innerHTML = "";   // حذف کارت‌های شهر قبلی
+
+  daily.time.forEach((date, i) => {
+    const info = getWeatherInfo(daily.weather_code[i]);
+
+    const card = document.createElement("div");
+    card.className = "forecast-card";
+
+    appendElement(card, "h3", "forecast-day", getWeekdayName(date, i));
+    appendElement(card, "div", "forecast-icon", info.icon);
+    appendElement(card, "p", "forecast-temp",
+      "بیشینه: " + formatValue(daily.temperature_2m_max[i], units.temperature_2m_max));
+    appendElement(card, "p", "forecast-temp",
+      "کمینه: " + formatValue(daily.temperature_2m_min[i], units.temperature_2m_min));
+    appendElement(card, "p", "forecast-rain",
+      "احتمال بارش: " + formatValue(daily.precipitation_probability_max[i], units.precipitation_probability_max));
+
+    forecastEl.appendChild(card);
+  });
+
+  forecastEl.hidden = false;
+}
