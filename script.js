@@ -17,6 +17,7 @@ const humidityEl = document.getElementById("humidity");
 const windEl = document.getElementById("wind");
 const cacheInfoEl = document.getElementById("cache-info");
 
+const forecastEl = document.getElementById("forecast");
 
 // جدول کد های وضعیت که توی pdf اومده 
 const WEATHER_GROUPS = [
@@ -250,4 +251,14 @@ function renderCurrent(place, data) {
 
 
   currentCard.classList.toggle("night", current.is_day === 0);
+}
+
+
+// یک عدد را با ارقام فارسی و یکای آن برمی‌گرداند؛ اگر مقدار نبود خط تیره نشان می‌دهد
+// برای محک کاری هست
+function formatValue(value, unit) {
+  if (value === null || value === undefined) {
+    return "—";
+  }
+  return value.toLocaleString("fa-IR") + " " + unit;
 }
