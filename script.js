@@ -224,7 +224,7 @@ function renderWeather(place, data, cacheNote) {
   renderCurrent(place, data);
   cacheInfoEl.textContent = cacheNote;
   currentCard.hidden = false;
-  
+  renderForecast(data);
 }
 
 // یک عدد را با ارقام فارسی و یکای آن برمی‌گردانیم
